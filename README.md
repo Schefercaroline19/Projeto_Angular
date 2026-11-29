@@ -103,3 +103,7 @@ Para entrar, o usuario precisa existir no banco (Aula 24):
 ### O que este front ainda não faz
 1. **Validação avançada de formulários no lado cliente:** O front-end confia inteiramente nas mensagens de erro devolvidas pela API em caso de campos inválidos, sem fazer pré-validações complexas no browser.
 2. **Persistência de sessão avançada com refresh token:** A aplicação utiliza apenas o token JWT armazenado no `localStorage` e não implementa o fluxo automático de renovação de token (`refresh token`) quando este expira.
+
+
+### Segurança e Gestão de Dados
+Esconder a tela de gestão no front-end serve apenas para melhorar a experiência do utilizador, mas não protege os dados por si só, pois qualquer utilizador pode inspecionar o código no navegador. A verdadeira segurança e proteção dos dados é garantida pela API no back-end, que valida obrigatoriamente o token JWT antes de autorizar qualquer operação de escrita, edição ou exclusão na base de dados.

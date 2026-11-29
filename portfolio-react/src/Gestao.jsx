@@ -10,6 +10,25 @@ function Gestao() {
     const [token, setToken] = useState(localStorage.getItem('token') ??'');
     const [erro, setErro] = useState('');
 
+// Estados adicionados para a Edição (PUT)
+    const [editandoId, setEditandoId] = useState(null);
+    const [nomeEdicao, setNomeEdicao] = useState('');
+    const [descricaoEdicao, setDescricaoEdicao] = useState('');
+    const [tecnologiasEdicao, setTecnologiasEdicao] = useState('');
+    const [anoEdicao, setAnoEdicao] = useState('');
+    const [linkEdicao, setLinkEdicao] = useState('');
+
+// Função auxiliar para tratar token expirado/vencido (401)
+    function verificarTokenExpirado(resposta) {
+        if (resposta.status === 401) {
+            localStorage.removeItem('token');
+            setToken('');
+            setErro('Sessão expirada. Faça login novamente.');
+            return true;
+        }
+        return false;
+    }
+
     // Função para buscar projetos da API
     async function carregarProjetos() {
         try {
@@ -77,6 +96,52 @@ function sair() {
         }
     }
 
+// Função para preparar a edição de um projeto
+    function iniciarEdicao(projeto) {
+        setEditandoId(projeto.id);
+        setNomeEdicao(projeto.nome || '');
+        setDescricaoEdicao(projeto.descricao || '');
+        setTecnologiasEdicao(projeto.tecnologias || '');
+        setAnoEdicao(projeto.ano || '');
+        setLinkEdicao(projeto.link_github || '');
+    }
+
+// Função de Salvar Edição (PUT)
+    async function salvarEdicao(e) {
+        e.preventDefault();
+        setErro('');
+        try {
+            const resposta = await fetch(API + '/api/projetos/' + editandoId, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify({
+                    nome: nomeEdicao,
+                    descricao: descricaoEdicao,
+                    tecnologias: tecnologiasEdicao,
+                    ano: Number(anoEdicao),
+                    link_github: linkEdicao
+                })
+            });
+
+            if (verificarTokenExpirado(resposta)) return;
+
+            const dados = await resposta.json();
+            if (!resposta.ok) {
+                throw new Error(dados.erro);
+            }
+
+            // Limpa o modo de edição e recarrega os projetos
+            setEditandoId(null);
+            carregarProjetos();
+        } catch (falha) {
+            setErro('Não deu para atualizar: ' + falha.message);
+        }
+    }
+
+    
 // Sem token, mostra o formulário de login
 if (!token) {
     return (
@@ -107,12 +172,44 @@ if (!token) {
 
             <NovoProjeto token={token} />
 
+            {/* Seção de Edição caso o usuário clique em Editar */}
+            {editandoId && (
+                <div className="painel-edicao">
+                    <h3>Editar Projeto #{editandoId}</h3>
+                    <form onSubmit={salvarEdicao}>
+                        <label>
+                            Nome
+                            <input type="text" value={nomeEdicao} onChange={(e) => setNomeEdicao(e.target.value)} required />
+                        </label>
+                        <label>
+                            Descrição
+                            <input type="text" value={descricaoEdicao} onChange={(e) => setDescricaoEdicao(e.target.value)} required />
+                        </label>
+                        <label>
+                            Tecnologias
+                            <input type="text" value={tecnologiasEdicao} onChange={(e) => setTecnologiasEdicao(e.target.value)} required />
+                        </label>
+                        <label>
+                            Ano
+                            <input type="number" value={anoEdicao} onChange={(e) => setAnoEdicao(e.target.value)} required />
+                        </label>
+                        <label>
+                            Link GitHub
+                            <input type="text" value={linkEdicao} onChange={(e) => setLinkEdicao(e.target.value)} required />
+                        </label>
+                        <button type="submit">Salvar Alterações</button>
+                        <button type="button" onClick={() => setEditandoId(null)}>Cancelar</button>
+                    </form>
+                </div>
+            )}
+
             <h3>Gerir Projetos</h3>
             {erro && <p className="erro">{erro}</p>}
             <ul>
                 {projetos.map((projeto) => (
                     <li key={projeto.id}>
                         <span>{projeto.nome}</span>
+                        <button onClick={() => iniciarEdicao(projeto)}>Editar</button>
                         <button onClick={() => excluir(projeto.id)}>Excluir</button>
                     </li>
                 ))}
