@@ -90,3 +90,16 @@ Para entrar, o usuario precisa existir no banco (Aula 24):
 
     cd api-node
     node criar-usuario.js email senha
+
+
+| Tela                  | Pedido à API             | Precisa de token|
+| :---                  | :---                      | :---           |
+| Início / Catálogo     | `GET /api/projetos`       | Não            |
+| Gestão (Login)        | `POST /api/login`         | Não            |
+| Gestão (Novo Projeto) | `POST /api/projetos`      | Sim            |
+| Gestão (Excluir)      | `DELETE /api/projetos/:id`| Sim            |
+
+
+### O que este front ainda não faz
+1. **Validação avançada de formulários no lado cliente:** O front-end confia inteiramente nas mensagens de erro devolvidas pela API em caso de campos inválidos, sem fazer pré-validações complexas no browser.
+2. **Persistência de sessão avançada com refresh token:** A aplicação utiliza apenas o token JWT armazenado no `localStorage` e não implementa o fluxo automático de renovação de token (`refresh token`) quando este expira.
