@@ -111,7 +111,7 @@ Esconder a tela de gestão no front-end serve apenas para melhorar a experiênci
 
 ### Aula 29: o Portfolio publicado
 
-Site: https://Schefercaroline19/bookish-parakeet-7vqxpxxvp6p9hpw6q.github.dev/"
+Site: https://schefercaroline19.github.io/Projeto_Angular/
 
 O front publicado mora no GitHub Pages, que serve a pasta 'docs/' deste repositorio. A API e o banco continuam no Codespace: com o Codespace desligado, o site abre e avisa que nao conseguiu carregar os projetos.
 
