@@ -5,9 +5,9 @@
 
 ## Publicação
 
-O front-end publicado é a aplicação React em `portfolio-react/`. O GitHub Pages serve os arquivos gerados em `docs/`. O caminho-base do site é `/Projeto_Angular/`, configurado no `vite.config.js` e no `BrowserRouter`. O script `publicar` gera `docs/index.html` e `docs/404.html`.
+O front-end publicado é a aplicação React em `portfolio-react/`. O GitHub Pages serve os arquivos gerados em `docs/`. O caminho-base do site é `/Projeto_Angular/`, configurado no `vite.config.js` e no `BrowserRouter`. O script `publicar` gera `docs/index.html` e `docs/404.html`. O workflow do GitHub Actions executa a instalação, o build e atualiza `docs/` quando há mudanças no front-end React.
 
-Para gerar uma nova versão:
+Para gerar uma nova versão manualmente:
 
 ```bash
 cd portfolio-react
@@ -31,11 +31,18 @@ O arquivo `portfolio-react/public/projetos-reserva.json` contém uma cópia est�
 
 A cópia de reserva é uma fotografia dos dados no momento em que foi preparada. Alterações feitas na API não atualizam automaticamente o JSON; para atualizar a reserva, edite `portfolio-react/public/projetos-reserva.json` e publique o site novamente.
 
-## Configuração da API
+## Atualização dos projetos e do CSS
 
-O endereço da API foi retirado do código e configurado em `portfolio-react/.env`, pela variável `VITE_API_URL`. O modelo está em `.env.example`. Para mudar o endereço, edite essa variável antes de gerar a publicação. Ela contém somente o endereço público da API, nunca senhas ou tokens. Não coloque credenciais no front-end.
+Quando um projeto novo é cadastrado pela Gestão, ele é gravado na API; o Início consulta a API sempre que a página é aberta, por isso o projeto aparece sem precisar publicar o site novamente.  
+O CSS faz parte dos arquivos estáticos do front-end: depois de alterar estilos, é necessário gerar um novo build e publicar a pasta `docs/` para que a mudança apareça no GitHub Pages.
 
-A API fica em `api-node/` e utiliza o banco `dwii_db`. Para executar no Codespace:
+## Configuração segura da API
+
+Não deixe senhas ou segredos escritos nos arquivos do projeto. A API Node lê `DB_PASSWORD` para acessar o MariaDB e `JWT_SECRET` para assinar os tokens. A conexão PHP também lê `DB_PASSWORD` do ambiente. Os nomes e valores de exemplo estão em `api-node/.env.example`; o arquivo é apenas um modelo e não contém credenciais reais.
+
+No GitHub Codespaces, cadastre `DB_PASSWORD` e `JWT_SECRET` em Settings → Secrets and variables → Codespaces e reinicie o Codespace para carregar as variáveis. Use uma senha do banco e um segredo JWT fortes e diferentes. Se a credencial antiga já foi publicada no histórico do Git, troque também a senha do usuário `dwii_user` no MariaDB: remover o valor do arquivo atual não apaga commits antigos.
+
+A API fica em `api-node/` e utiliza o banco `dwii_db`. Para executar no Codespace, com as variáveis configuradas:
 
 ```bash
 sudo service mariadb start
@@ -52,7 +59,7 @@ Deixe a porta 3000 acessível para o front-end. As rotas de leitura são `GET /a
 - Aulas 25 e 26: criação do front-end React, componentes, listas e formulário.
 - Aula 27: integração com a API.
 - Aula 28: rotas, login e gestão de projetos.
-- Aula 29: publicação, cópia de reserva e tratamento dos cenários com e sem API.
+- Aula 29: publicação, cópia de reserva, rota 404 e tratamento dos cenários com e sem API.
 
 ## Matriz da API
 
