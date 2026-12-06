@@ -1,221 +1,185 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import API from './api.js';
 import NovoProjeto from './NovoProjeto.jsx';
 
-
-// Gestao: a area de quem cuida do Portfólio. Mora no endereco "/gestao".
 function Gestao() {
-    const [email, setEmail] = useState('');
-    const [senha, setSenha] = useState('');
-    const [token, setToken] = useState(localStorage.getItem('token') ??'');
-    const [erro, setErro] = useState('');
+  const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
+  const [token, setToken] = useState(() => localStorage.getItem('token') ?? '');
+  const [projetos, setProjetos] = useState([]);
+  const [erro, setErro] = useState('');
+  const [carregando, setCarregando] = useState(false);
+  const [editandoId, setEditandoId] = useState(null);
+  const [nomeEdicao, setNomeEdicao] = useState('');
+  const [descricaoEdicao, setDescricaoEdicao] = useState('');
+  const [tecnologiasEdicao, setTecnologiasEdicao] = useState('');
+  const [anoEdicao, setAnoEdicao] = useState('');
+  const [linkEdicao, setLinkEdicao] = useState('');
 
-// Estados adicionados para a Edição (PUT)
-    const [editandoId, setEditandoId] = useState(null);
-    const [nomeEdicao, setNomeEdicao] = useState('');
-    const [descricaoEdicao, setDescricaoEdicao] = useState('');
-    const [tecnologiasEdicao, setTecnologiasEdicao] = useState('');
-    const [anoEdicao, setAnoEdicao] = useState('');
-    const [linkEdicao, setLinkEdicao] = useState('');
-
-// Função auxiliar para tratar token expirado/vencido (401)
-    function verificarTokenExpirado(resposta) {
-        if (resposta.status === 401) {
-            localStorage.removeItem('token');
-            setToken('');
-            setErro('Sessão expirada. Faça login novamente.');
-            return true;
-        }
-        return false;
-    }
-
-    // Função para buscar projetos da API
-    async function carregarProjetos() {
-        try {
-            const resposta = await fetch(API + '/api/projetos');
-            const dados = await resposta.json();
-            if (resposta.ok) {
-                setProjetos(dados);
-            }
-        } catch (e) {
-            console.error('Erro ao carregar projetos', e);
-        }
-    }
-
-    useEffect(() => {
-        if (token) {
-            carregarProjetos();
-        }
-    }, [token]);
-
-    // entrar: manda email e senha para a API. Se conferem, ela devolve o token.
-    async function entrar(e) {
-        e.preventDefault();
-        setErro('');
-        try {
-            const resposta = await fetch(API + '/api/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: email, senha: senha }),
-            });
-            const dados = await resposta.json();
-            if (!resposta.ok) {
-                throw new Error(dados.erro);
-            }
-            localStorage.setItem('token', dados.token);
-            setToken(dados.token);
-        } catch (falha) {
-            setErro('Não deu para entrar: ' + falha.message);
-        }
-    }
-
-  // sair: joga o token fora, no navegador e no estado.
-function sair() {
+  const sair = useCallback(() => {
     localStorage.removeItem('token');
     setToken('');
-}
+    setProjetos([]);
+    setErro('');
+  }, []);
 
-// Função de Excluir (DELETE)
-    async function excluir(id) {
-        setErro('');
-        try {
-            const resposta = await fetch(API + '/api/projetos/' + id, {
-                method: 'DELETE',
-                headers: {
-                    'Authorization': 'Bearer ' + token
-                }
-            });
-            const dados = await resposta.json();
-            if (!resposta.ok) {
-                throw new Error(dados.erro);
-            }
-            // Atualiza a lista na tela sem precisar de F5
-            setProjetos(projetos.filter(p => p.id !== id));
-        } catch (falha) {
-            setErro('Não deu para excluir: ' + falha.message);
-        }
+  const carregarProjetos = useCallback(async () => {
+    setCarregando(true);
+    setErro('');
+    try {
+      const resposta = await fetch(API + '/api/projetos?todos=1', {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (resposta.status === 401) {
+        sair();
+        setErro('Sessão expirada. Entre novamente.');
+        return;
+      }
+      const dados = await resposta.json();
+      if (!resposta.ok) throw new Error(dados.erro || 'Não foi possível carregar os projetos.');
+      setProjetos(Array.isArray(dados) ? dados : []);
+    } catch (falha) {
+      setErro('Não foi possível carregar os projetos. Verifique se a API está ativa.');
+    } finally {
+      setCarregando(false);
     }
+  }, [token, sair]);
 
-// Função para preparar a edição de um projeto
-    function iniciarEdicao(projeto) {
-        setEditandoId(projeto.id);
-        setNomeEdicao(projeto.nome || '');
-        setDescricaoEdicao(projeto.descricao || '');
-        setTecnologiasEdicao(projeto.tecnologias || '');
-        setAnoEdicao(projeto.ano || '');
-        setLinkEdicao(projeto.link_github || '');
+  useEffect(() => {
+    if (token) carregarProjetos();
+  }, [token, carregarProjetos]);
+
+  async function entrar(e) {
+    e.preventDefault();
+    setErro('');
+    try {
+      const resposta = await fetch(API + '/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha }),
+      });
+      const dados = await resposta.json();
+      if (!resposta.ok) throw new Error(dados.erro || 'Confira seu e-mail e sua senha.');
+      localStorage.setItem('token', dados.token);
+      setToken(dados.token);
+      setSenha('');
+    } catch (falha) {
+      setErro('Não foi possível entrar: ' + (falha.message || 'verifique a conexão com a API.'));
     }
+  }
 
-// Função de Salvar Edição (PUT)
-    async function salvarEdicao(e) {
-        e.preventDefault();
-        setErro('');
-        try {
-            const resposta = await fetch(API + '/api/projetos/' + editandoId, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
-                },
-                body: JSON.stringify({
-                    nome: nomeEdicao,
-                    descricao: descricaoEdicao,
-                    tecnologias: tecnologiasEdicao,
-                    ano: Number(anoEdicao),
-                    link_github: linkEdicao
-                })
-            });
+  function iniciarEdicao(projeto) {
+    setEditandoId(projeto.id);
+    setNomeEdicao(projeto.nome || '');
+    setDescricaoEdicao(projeto.descricao || '');
+    setTecnologiasEdicao(projeto.tecnologias || '');
+    setAnoEdicao(projeto.ano || '');
+    setLinkEdicao(projeto.link_github || '');
+  }
 
-            if (verificarTokenExpirado(resposta)) return;
-
-            const dados = await resposta.json();
-            if (!resposta.ok) {
-                throw new Error(dados.erro);
-            }
-
-            // Limpa o modo de edição e recarrega os projetos
-            setEditandoId(null);
-            carregarProjetos();
-        } catch (falha) {
-            setErro('Não deu para atualizar: ' + falha.message);
-        }
+  async function salvarEdicao(e) {
+    e.preventDefault();
+    setErro('');
+    try {
+      const resposta = await fetch(API + '/api/projetos/' + editandoId, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+        },
+        body: JSON.stringify({
+          nome: nomeEdicao,
+          descricao: descricaoEdicao,
+          tecnologias: tecnologiasEdicao,
+          ano: Number(anoEdicao),
+          link_github: linkEdicao,
+        }),
+      });
+      if (resposta.status === 401) {
+        sair();
+        setErro('Sessão expirada. Entre novamente.');
+        return;
+      }
+      const dados = await resposta.json();
+      if (!resposta.ok) throw new Error(dados.erro || 'Não foi possível atualizar o projeto.');
+      setEditandoId(null);
+      await carregarProjetos();
+    } catch (falha) {
+      setErro('Não foi possível atualizar: ' + (falha.message || 'verifique a API.'));
     }
+  }
 
-    
-// Sem token, mostra o formulário de login
-if (!token) {
+  async function excluir(id) {
+    if (!window.confirm('Tem certeza de que deseja excluir este projeto?')) return;
+    setErro('');
+    try {
+      const resposta = await fetch(API + '/api/projetos/' + id, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (resposta.status === 401) {
+        sair();
+        setErro('Sessão expirada. Entre novamente.');
+        return;
+      }
+      const dados = resposta.status === 204 ? {} : await resposta.json();
+      if (!resposta.ok) throw new Error(dados.erro || 'Não foi possível excluir o projeto.');
+      setProjetos((atuais) => atuais.filter((projeto) => projeto.id !== id));
+    } catch (falha) {
+      setErro('Não foi possível excluir: ' + (falha.message || 'verifique a API.'));
+    }
+  }
+
+  if (!token) {
     return (
-        <section className="gestao">
-            <h2>Gestão</h2>
-            <form onSubmit={entrar}>
-                <label>
-                    E-mail
-                    <input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-                </label>
-                <label>
-                    Senha
-                    <input name="senha" type="password" value={senha} onChange={(e) => setSenha(e.target.value)} />
-                </label>
-                <button type="submit">Entrar</button>
-            </form>
-            {erro && <p className="erro">{erro}</p>}
-        </section>
+      <section className="gestao">
+        <h2>Gestão do portfólio</h2>
+        <p>Entre com seu e-mail e sua senha para administrar os projetos.</p>
+        <form onSubmit={entrar}>
+          <label>E-mail<input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+          <label>Senha<input name="senha" type="password" value={senha} onChange={(e) => setSenha(e.target.value)} required /></label>
+          <button type="submit">Entrar</button>
+        </form>
+        {erro && <p className="erro" role="alert">{erro}</p>}
+      </section>
     );
-}
+  }
 
-// Com token, mostra a área de gestão com formulário de novo projeto e listagem para exclusão
-    return (
-        <section className="gestao">
-            <h2>Gestão</h2>
-            <p>Você entrou. O token está guardado.</p>
-            <button onClick={sair}>Sair</button>
-
-            <NovoProjeto token={token} />
-
-            {/* Seção de Edição caso o usuário clique em Editar */}
-            {editandoId && (
-                <div className="painel-edicao">
-                    <h3>Editar Projeto #{editandoId}</h3>
-                    <form onSubmit={salvarEdicao}>
-                        <label>
-                            Nome
-                            <input type="text" value={nomeEdicao} onChange={(e) => setNomeEdicao(e.target.value)} required />
-                        </label>
-                        <label>
-                            Descrição
-                            <input type="text" value={descricaoEdicao} onChange={(e) => setDescricaoEdicao(e.target.value)} required />
-                        </label>
-                        <label>
-                            Tecnologias
-                            <input type="text" value={tecnologiasEdicao} onChange={(e) => setTecnologiasEdicao(e.target.value)} required />
-                        </label>
-                        <label>
-                            Ano
-                            <input type="number" value={anoEdicao} onChange={(e) => setAnoEdicao(e.target.value)} required />
-                        </label>
-                        <label>
-                            Link GitHub
-                            <input type="text" value={linkEdicao} onChange={(e) => setLinkEdicao(e.target.value)} required />
-                        </label>
-                        <button type="submit">Salvar Alterações</button>
-                        <button type="button" onClick={() => setEditandoId(null)}>Cancelar</button>
-                    </form>
-                </div>
-            )}
-
-            <h3>Gerir Projetos</h3>
-            {erro && <p className="erro">{erro}</p>}
-            <ul>
-                {projetos.map((projeto) => (
-                    <li key={projeto.id}>
-                        <span>{projeto.nome}</span>
-                        <button onClick={() => iniciarEdicao(projeto)}>Editar</button>
-                        <button onClick={() => excluir(projeto.id)}>Excluir</button>
-                    </li>
-                ))}
-            </ul>
-        </section>
-    );
+  return (
+    <section className="gestao">
+      <h2>Gestão do portfólio</h2>
+      <p>Você entrou. Aqui pode cadastrar, editar e excluir projetos.</p>
+      <button type="button" onClick={sair}>Sair</button>
+      <NovoProjeto token={token} />
+      <h3>Projetos cadastrados</h3>
+      {carregando && <p>Carregando projetos...</p>}
+      {erro && <p className="erro" role="alert">{erro}</p>}
+      {!carregando && projetos.length === 0 && !erro && <p>Nenhum projeto cadastrado.</p>}
+      <ul>
+        {projetos.map((projeto) => (
+          <li key={projeto.id}>
+            <span>{projeto.nome}</span>
+            <button type="button" onClick={() => iniciarEdicao(projeto)}>Editar</button>
+            <button type="button" onClick={() => excluir(projeto.id)}>Excluir</button>
+          </li>
+        ))}
+      </ul>
+      {editandoId !== null && (
+        <div className="painel-edicao">
+          <h3>Editar projeto #{editandoId}</h3>
+          <form onSubmit={salvarEdicao}>
+            <label>Nome<input value={nomeEdicao} onChange={(e) => setNomeEdicao(e.target.value)} required /></label>
+            <label>Descrição<textarea value={descricaoEdicao} onChange={(e) => setDescricaoEdicao(e.target.value)} /></label>
+            <label>Tecnologias<input value={tecnologiasEdicao} onChange={(e) => setTecnologiasEdicao(e.target.value)} /></label>
+            <label>Ano<input type="number" value={anoEdicao} onChange={(e) => setAnoEdicao(e.target.value)} required /></label>
+            <label>Link GitHub<input type="url" value={linkEdicao} onChange={(e) => setLinkEdicao(e.target.value)} /></label>
+            <button type="submit">Salvar alterações</button>
+            <button type="button" onClick={() => setEditandoId(null)}>Cancelar</button>
+          </form>
+        </div>
+      )}
+    </section>
+  );
 }
 
 export default Gestao;
