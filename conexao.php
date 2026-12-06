@@ -1,12 +1,15 @@
 <?php
-// conexao.php - conexao PDO com o MariaDB (reutilizavel)
-$host     = 'localhost';
-$db       = 'dwii_db';
-$user     = 'dwii_user';
-$pass     = 'dwii2026';
+// Conexão PDO com MariaDB. Defina DB_PASSWORD no ambiente do servidor.
+$host     = getenv('DB_HOST') ?: 'localhost';
+$db       = getenv('DB_NAME') ?: 'dwii_db';
+$user     = getenv('DB_USER') ?: 'dwii_user';
+$pass     = getenv('DB_PASSWORD');
 $charset  = 'utf8mb4';
 
-// host 'localhost' conecta pelo socket local (casa com o usuario @'localhost')
+if ($pass === false || $pass === '') {
+    throw new RuntimeException('A variável DB_PASSWORD não foi configurada no ambiente.');
+}
+
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
 
 $opcoes = [
