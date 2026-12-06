@@ -8,7 +8,10 @@ const pool = require('./db');
 const app = express();
 const PORTA = 3000;
 // A chave que assina os tokens
-const SEGREDO = 'frase-longa-que-so-eu-sei';
+const SEGREDO = process.env.JWT_SECRET;
+if (!SEGREDO) {
+  throw new Error('A variável JWT_SECRET não foi configurada no ambiente da API.');
+}
 
 app.use(cors());
 app.use(express.json());
