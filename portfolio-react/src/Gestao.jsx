@@ -64,7 +64,7 @@ function Gestao() {
       setToken(dados.token);
       setSenha('');
     } catch (falha) {
-      setErro('Não foi possível entrar: ' + (falha.message || 'verifique a conexão com a API.'));
+      setErro('Não consegui conversar com o servidor de gestão. Confira se o Codespace está ligado e se a API está rodando na porta 3000. A cópia de reserva mantém o portfólio visível, mas não permite entrar nem salvar alterações.');
     }
   }
 
