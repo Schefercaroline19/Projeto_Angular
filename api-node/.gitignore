@@ -1,2 +1,4 @@
-#70 pacotes reconstruíveis com npm install: nao vao para o GitHub
 node_modules/
+.env
+.env.*
+!.env.example
