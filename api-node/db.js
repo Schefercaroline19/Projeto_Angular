@@ -1,13 +1,20 @@
-// api-node/db.js a conexão com o MariaDB (o conexao.php do Node)
+// Conexão com o MariaDB. Configure as variáveis no ambiente do Codespace.
 const mysql = require('mysql2/promise');
 
-// socketPath: o mesmo caminho local que o PHP usa quando o host e 'localhost'
-// Por isso casa com o usuario 'dwii_user'@'localhost' da Aula 16.
+const senha = process.env.DB_PASSWORD;
+if (!senha) {
+    throw new Error('A variável DB_PASSWORD não foi configurada no ambiente da API.');
+}
+
 const pool = mysql.createPool({
-    socketPath: '/run/mysqld/mysqld.sock',
-    user: 'dwii_user',
-    password: 'dwii2026',
-    database: 'dwii_db'
+    socketPath: process.env.DB_SOCKET_PATH || '/run/mysqld/mysqld.sock',
+    host: process.env.DB_HOST || undefined,
+    user: process.env.DB_USER || 'dwii_user',
+    password: senha,
+    database: process.env.DB_NAME || 'dwii_db',
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
 module.exports = pool;
