@@ -1,0 +1,78 @@
+{
+  "projetos": [
+    {
+      "id": "portfolio-angular",
+      "nome": "Portfólio em Angular",
+      "descricao": "Aplicação de portfólio desenvolvida com Angular e Angular Material, com páginas de apresentação, projetos, catálogo, contato e gestão.",
+      "tecnologias": "Angular, TypeScript, Angular Material",
+      "link_github": "https://github.com/Schefercaroline19/Projeto_Angular/tree/main/portfolio-angular",
+      "ano": 2026
+    },
+    {
+      "id": "portfolio-react",
+      "nome": "Portfólio em React",
+      "descricao": "Versão do portfólio desenvolvida com React e Vite, com navegação, catálogo de projetos, integração com API e área de gestão.",
+      "tecnologias": "React, JavaScript, Vite, React Router",
+      "link_github": "https://github.com/Schefercaroline19/Projeto_Angular/tree/main/portfolio-react",
+      "ano": 2026
+    },
+    {
+      "id": "api-node",
+      "nome": "API de projetos",
+      "descricao": "API REST para consulta e gerenciamento de projetos e tecnologias, com autenticação JWT e persistência em banco de dados.",
+      "tecnologias": "Node.js, Express, MariaDB, JWT",
+      "link_github": "https://github.com/Schefercaroline19/Projeto_Angular/tree/main/api-node",
+      "ano": 2026
+    }
+  ],
+  "tecnologias": [
+    {
+      "id": "angular",
+      "nome": "Angular",
+      "categoria": "Front-end",
+      "descricao": "Framework utilizado na primeira versão do portfólio."
+    },
+    {
+      "id": "react",
+      "nome": "React",
+      "categoria": "Front-end",
+      "descricao": "Biblioteca utilizada na versão publicada do portfólio."
+    },
+    {
+      "id": "javascript",
+      "nome": "JavaScript",
+      "categoria": "Linguagem",
+      "descricao": "Linguagem utilizada na aplicação React e na API."
+    },
+    {
+      "id": "typescript",
+      "nome": "TypeScript",
+      "categoria": "Linguagem",
+      "descricao": "Linguagem utilizada no projeto Angular."
+    },
+    {
+      "id": "node",
+      "nome": "Node.js",
+      "categoria": "Back-end",
+      "descricao": "Ambiente utilizado para executar a API."
+    },
+    {
+      "id": "express",
+      "nome": "Express",
+      "categoria": "Back-end",
+      "descricao": "Framework utilizado para estruturar as rotas da API."
+    },
+    {
+      "id": "mariadb",
+      "nome": "MariaDB",
+      "categoria": "Banco de dados",
+      "descricao": "Banco de dados utilizado para armazenar projetos e usuários."
+    },
+    {
+      "id": "vite",
+      "nome": "Vite",
+      "categoria": "Ferramenta",
+      "descricao": "Ferramenta de desenvolvimento e build do front-end React."
+    }
+  ]
+}
