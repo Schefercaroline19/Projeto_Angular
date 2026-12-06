@@ -1,0 +1,42 @@
+name: Publicar portfólio no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'portfolio-react/**'
+      - '.github/workflows/publicar.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: portfolio-react/package-lock.json
+      - name: Instalar dependências
+        working-directory: portfolio-react
+        run: npm ci
+      - name: Gerar versão publicada
+        working-directory: portfolio-react
+        run: npm run publicar
+      - name: Enviar pasta docs atualizada
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "A pasta docs já está atualizada."
+          else
+            git commit -m "Publica o portfólio no GitHub Pages"
+            git push
+          fi
