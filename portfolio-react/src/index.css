@@ -113,3 +113,35 @@ code {
 .erro { color: #b91c1c; font-weight: bold; }
 
 .catalogo { margin-top: 32px; }
+
+.aviso {
+  margin: 12px auto;
+  padding: 12px 16px;
+  border: 1px solid #d69e2e;
+  border-radius: 8px;
+  background: #fff8e1;
+  color: #744210;
+  text-align: left;
+}
+.lista-projetos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: left;
+}
+.card h3 { color: var(--text-h); margin-top: 0; }
+.card .meta { font-size: 0.9rem; opacity: 0.8; }
+.catalogo ul { list-style: none; padding: 0; }
+.catalogo li {
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: left;
+}
