@@ -39,7 +39,7 @@ function Gestao() {
       if (!resposta.ok) throw new Error(dados.erro || 'Não foi possível carregar os projetos.');
       setProjetos(Array.isArray(dados) ? dados : []);
     } catch (falha) {
-      setErro('Não foi possível carregar os projetos. Verifique se a API está ativa.');
+      setErro('A área de gestão precisa conversar com a API para listar e alterar os dados. Como o servidor está fora do ar, nenhuma alteração foi enviada. Inicie a API no Codespace e tente novamente. A cópia de reserva é somente para consulta e não permite editar projetos.');
     } finally {
       setCarregando(false);
     }
