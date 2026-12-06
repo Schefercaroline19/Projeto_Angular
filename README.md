@@ -33,7 +33,7 @@ A cópia de reserva é uma fotografia dos dados no momento em que foi preparada.
 
 ## Configuração da API
 
-O endereço da API fica centralizado em `portfolio-react/src/api.js`. Para usar outro endereço, configure `VITE_API_URL` no ambiente de build. O modelo está em `.env.example`; copie-o para `.env.local` e substitua pelo endereço público da porta 3000 do Codespace. Não publique segredos no front-end.
+O endereço da API foi retirado do código e configurado em `portfolio-react/.env`, pela variável `VITE_API_URL`. O modelo está em `.env.example`. Para mudar o endereço, edite essa variável antes de gerar a publicação. Ela contém somente o endereço público da API, nunca senhas ou tokens. Não coloque credenciais no front-end.
 
 A API fica em `api-node/` e utiliza o banco `dwii_db`. Para executar no Codespace:
 
