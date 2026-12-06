@@ -1,4 +1,4 @@
-// Endereço central da API. Em produção, configure VITE_API_URL no ambiente de build.
-const API = (import.meta.env.VITE_API_URL || 'https://bookish-parakeet-7vqxpxxvp6p9hpw6q-3000.app.github.dev').replace(/\/$/, '');
+// O endereço da API fica no arquivo .env, não no código da aplicação.
+const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export default API;
