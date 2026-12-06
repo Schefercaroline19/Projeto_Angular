@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# Evita que builds simultâneos tentem atualizar docs ao mesmo tempo.
+concurrency:
+  group: publicar-pages
+  cancel-in-progress: true
+
 jobs:
   publicar:
     runs-on: ubuntu-latest
@@ -38,5 +43,6 @@ jobs:
             echo "A pasta docs já está atualizada."
           else
             git commit -m "Publica o portfólio no GitHub Pages"
+            git pull --rebase origin main
             git push
           fi
