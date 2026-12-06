@@ -145,3 +145,29 @@ code {
   border-radius: 8px;
   text-align: left;
 }
+
+.pagina-nao-encontrada {
+  max-width: 680px;
+  margin: 64px auto;
+  padding: 32px 24px;
+  text-align: center;
+}
+.pagina-nao-encontrada .codigo-erro {
+  margin: 0;
+  color: #263f82;
+  font-size: clamp(64px, 14vw, 112px);
+  font-weight: 800;
+  line-height: 1;
+}
+.pagina-nao-encontrada h2 { margin: 16px 0; }
+.pagina-nao-encontrada a {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: #263f82;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+.pagina-nao-encontrada a:hover { text-decoration: underline; }
