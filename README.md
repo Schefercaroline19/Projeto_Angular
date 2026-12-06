@@ -1,17 +1,17 @@
-# Portfólio — Entrega C (Aula 29)
+# Portfólio — Entrega B (Aula 29)
 
 **Repositório público:** https://github.com/Schefercaroline19/Projeto_Angular  
 **Site publicado:** https://schefercaroline19.github.io/Projeto_Angular/
 
 ## Publicação
 
-O front-end publicado é a aplicação React em `portfolio-react/`. O GitHub Pages serve os arquivos gerados em `docs/`. O endereço público do projeto usa o caminho-base `/Projeto_Angular/`.
+O front-end publicado é a aplicação React em `portfolio-react/`. O GitHub Pages serve os arquivos gerados em `docs/`. O caminho-base do site é `/Projeto_Angular/`, configurado no `vite.config.js` e no `BrowserRouter`. O script `publicar` gera `docs/index.html` e `docs/404.html`.
 
 Para gerar uma nova versão:
 
 ```bash
 cd portfolio-react
-npm install
+npm ci
 npm run publicar
 cd ..
 git add docs portfolio-react README.md
@@ -19,11 +19,23 @@ git commit -m "Aula 29: publica o Portfolio"
 git push
 ```
 
-O site deve abrir mesmo quando a API estiver desligada. Nesse caso, a tela inicial informa que não conseguiu carregar os projetos. Para demonstrar os dados reais, inicie o Codespace, o MariaDB e a API Node, e disponibilize a porta 3000.
+## Comportamento com e sem a API
 
-## API em Node
+O arquivo `portfolio-react/public/projetos-reserva.json` contém uma cópia estática dos projetos e das tecnologias. Ele é incluído no build do Vite e publicado junto com o site.
 
-A API fica em `api-node/` e utiliza o banco `dwii_db`. Para executar:
+| Tela / situação | Com a API disponível | Sem a API |
+|---|---|---|
+| Início | Busca os projetos em `GET /api/projetos`. | Mostra os projetos de `projetos-reserva.json` e avisa que os dados são uma cópia. |
+| Catálogo | Busca tecnologias em `GET /api/tecnologias`. | Mostra as tecnologias da cópia de reserva e informa que ela pode não estar atualizada. |
+| Gestão | Faz login e permite cadastrar, editar e excluir usando a API. | Explica que não é possível alterar dados sem o servidor; a cópia é apenas para consulta. |
+
+A cópia de reserva é uma fotografia dos dados no momento em que foi preparada. Alterações feitas na API não atualizam automaticamente o JSON; para atualizar a reserva, edite `portfolio-react/public/projetos-reserva.json` e publique o site novamente.
+
+## Configuração da API
+
+O endereço da API fica centralizado em `portfolio-react/src/api.js`. Para usar outro endereço, configure `VITE_API_URL` no ambiente de build. O modelo está em `.env.example`; copie-o para `.env.local` e substitua pelo endereço público da porta 3000 do Codespace. Não publique segredos no front-end.
+
+A API fica em `api-node/` e utiliza o banco `dwii_db`. Para executar no Codespace:
 
 ```bash
 sudo service mariadb start
@@ -32,7 +44,7 @@ npm install
 node server.js
 ```
 
-As rotas de leitura incluem `GET /api/projetos` e `GET /api/tecnologias`. O login é feito por `POST /api/login`; as operações de criação, edição e exclusão exigem token JWT.
+Deixe a porta 3000 acessível para o front-end. As rotas de leitura são `GET /api/projetos` e `GET /api/tecnologias`. O login usa `POST /api/login`; criação, edição e exclusão exigem token JWT.
 
 ## Histórico
 
@@ -40,13 +52,14 @@ As rotas de leitura incluem `GET /api/projetos` e `GET /api/tecnologias`. O logi
 - Aulas 25 e 26: criação do front-end React, componentes, listas e formulário.
 - Aula 27: integração com a API.
 - Aula 28: rotas, login e gestão de projetos.
-- Aula 29: publicação do portfólio no GitHub Pages.
+- Aula 29: publicação, cópia de reserva e tratamento dos cenários com e sem API.
 
 ## Matriz da API
 
 | Tela | Pedido à API | Token |
 |---|---|---|
-| Início / Catálogo | `GET /api/projetos` | Não |
+| Início | `GET /api/projetos` | Não |
+| Catálogo | `GET /api/tecnologias` | Não |
 | Gestão (login) | `POST /api/login` | Não |
 | Gestão (criação) | `POST /api/projetos` | Sim |
 | Gestão (edição) | `PUT /api/projetos/:id` | Sim |
